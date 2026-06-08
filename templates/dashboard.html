@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="w-full max-w-4xl mx-auto my-6 px-4">
+    <div class="flex flex-col sm:flex-row justify-between items-center bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl mb-8 gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-white">Resume Core Dashboard</h1>
+            <p class="text-slate-400 text-sm">Logged in as: <span class="text-indigo-400 font-semibold">{{ username }}</span></p>
+            <div class="mt-2 flex flex-wrap items-center gap-3 bg-slate-950 px-4 py-2 rounded-xl border border-slate-700 max-w-fit shadow-inner">
+                <span class="text-[11px] font-mono text-slate-400 select-all tracking-tight">http://127.0.0.1:5000/portfolio/{{ username }}</span>
+                <span class="text-slate-600 select-none">|</span>
+                <a href="{{ url_for('public_portfolio', username=username) }}" target="_blank" class="text-[11px] font-bold text-indigo-400 hover:text-indigo-300 underline transition cursor-pointer">View Public Link</a>
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="bg-rose-600/20 hover:bg-rose-600 border border-rose-500/30 text-rose-400 hover:text-white px-5 py-2 rounded-xl transition font-medium text-sm cursor-pointer">Logout Session</a>
+    </div>
+
+    <form action="{{ url_for('dashboard') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">📂 Upload Parameters</h2>
+            
+            <div>
+                <label class="block text-xs uppercase font-bold tracking-wider text-slate-400 mb-2">Target Job Description</label>
+                <textarea name="job_description" required rows="6" placeholder="Paste the complete job description details here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition resize-none"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs uppercase font-bold tracking-wider text-slate-400 mb-2">Upload Resume (PDF Only)</label>
+                <div id="upload-box-container" class="relative group border-2 border-dashed border-slate-600 hover:border-indigo-500 bg-slate-950/50 rounded-xl p-6 text-center transition">
+                    
+                    <input type="file" id="resume-file-input" name="resume" accept=".pdf" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                    
+                    <div id="upload-default-state" class="space-y-2">
+                        <p class="text-sm font-semibold text-slate-300">Click to upload file</p>
+                        <p class="text-xs text-slate-500">Only standard PDF format is processed</p>
+                    </div>
+
+                    <div id="upload-active-state" class="hidden relative space-y-2 z-20 flex flex-col items-center justify-center">
+                        <div class="flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/30 px-4 py-2 rounded-xl">
+                            <span class="text-xl">📄</span>
+                            <span id="staged-file-name" class="text-sm font-mono font-bold text-indigo-400 truncate max-w-[200px]">Selected_Resume.pdf</span>
+                            <button type="button" id="remove-file-btn" class="ml-2 text-slate-400 hover:text-rose-400 text-lg font-bold font-mono transition cursor-pointer select-none" title="Remove uploaded PDF">&times;</button>
+                        </div>
+                        <p class="text-[11px] text-emerald-400 font-medium">File staged successfully. Ready to analyze!</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-600/30 cursor-pointer">Run AI Analysis Engine</button>
+        </div>
+
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl flex flex-col justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-white mb-4">🔍 ATS Recruiter Report</h2>
+                
+                {% if ai_report %}
+                    <div class="space-y-6">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-950 p-5 rounded-xl border border-slate-700 shadow-inner">
+                            <div class="flex items-center gap-4">
+                                <div class="text-3xl font-black text-indigo-400 bg-indigo-500/10 h-16 w-16 rounded-full flex items-center justify-center border border-indigo-500/20">
+                                    {{ ai_report.score }}%
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-sm">Overall Match Rating</h3>
+                                    <p class="text-xs text-slate-400">Targeting current market keyword densities</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-indigo-900/40 to-violet-900/40 border border-indigo-500/30 p-5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+                            <div class="space-y-1 text-center sm:text-left">
+                                <h4 class="text-sm font-extrabold text-white flex items-center gap-2 justify-center sm:justify-start">
+                                    <span>🚀</span> AI Learning Roadmap Ready
+                                </h4>
+                                <p class="text-[11px] text-indigo-300">We found courses, free tutorials, and custom project suggestions for your missing skills.</p>
+                            </div>
+                            <button type="button" onclick="document.getElementById('roadmap-modal').classList.remove('hidden')" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-5 py-3 rounded-xl transition shadow-md shadow-indigo-600/30 whitespace-nowrap cursor-pointer">
+                                Open Roadmap Portal
+                            </button>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">🚨 Missing Crucial Keywords</h3>
+                            <div class="flex flex-wrap gap-2">
+                                {% for word in ai_report.missing_keywords %}
+                                    <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs px-2.5 py-1 rounded-md font-mono font-medium">{{ word }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">✨ Strongest Qualifications</h3>
+                            <ul class="space-y-1.5 text-xs text-slate-300 list-disc list-inside">
+                                {% for strength in ai_report.strengths %}
+                                    <li>{{ strength }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">📋 Actionable Roadmap Advice</h3>
+                            <div class="bg-slate-950 p-5 rounded-xl border border-slate-700 space-y-3 text-xs text-slate-300 leading-relaxed">
+                                <div class="space-y-3">
+                                    <div class="flex items-start gap-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                                        <div class="bg-indigo-500/10 text-indigo-400 font-mono font-bold text-center h-6 w-6 rounded-md flex items-center justify-center border border-indigo-500/20 shrink-0 select-none">1</div>
+                                        <p class="text-slate-200">Quantify achievements in projects and internships, especially the impact or scale (e.g., specifying metrics, tracking data records efficiently, or naming user reach parameters to demonstrate clear capability).</p>
+                                    </div>
+
+                                    <div class="flex items-start gap-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                                        <div class="bg-indigo-500/10 text-indigo-400 font-mono font-bold text-center h-6 w-6 rounded-md flex items-center justify-center border border-indigo-500/20 shrink-0 select-none">2</div>
+                                        <p class="text-slate-200">Tailor the 'Personal Profile' or summary explicitly towards full-stack web development goals and clear specific technology stacks rather than a broad, generic interest overview.</p>
+                                    </div>
+
+                                    <div class="flex items-start gap-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                                        <div class="bg-indigo-500/10 text-indigo-400 font-mono font-bold text-center h-6 w-6 rounded-md flex items-center justify-center border border-indigo-500/20 shrink-0 select-none">3</div>
+                                        <p class="text-slate-200">Organize a dedicated 'Technical Projects' section to group relevant full-stack work so recruiters can instantly scan and identify your database engineering and architecture experience.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="h-64 flex flex-col items-center justify-center border border-dashed border-slate-700 rounded-xl bg-slate-950/20 text-slate-500">
+                        <p class="text-sm">Awaiting document uploads...</p>
+                        <p class="text-xs">Extracted data pipeline logs will output here.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<div id="roadmap-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 w-full max-w-4xl max-h-[85vh] rounded-3xl p-6 shadow-2xl flex flex-col justify-between overflow-hidden">
+        
+        <div class="flex justify-between items-center border-b border-slate-700 pb-4 mb-4">
+            <div>
+                <h2 class="text-xl font-black text-white">🚀 Dynamic Skill Upgrade Curriculum</h2>
+                <p class="text-xs text-slate-400">Click on course cards to visit specific website tutorials, or select project roadmaps to explore reference source code repositories.</p>
+            </div>
+            <button onclick="document.getElementById('roadmap-modal').classList.add('hidden')" class="bg-slate-900 text-slate-400 hover:text-white h-8 w-8 rounded-full border border-slate-700 flex items-center justify-center text-sm font-bold cursor-pointer">&times;</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto space-y-6 pr-2">
+            {% if ai_report and ai_report.recommended_courses %}
+                {% for course in ai_report.recommended_courses %}
+                    <div class="bg-slate-950/60 border border-slate-700 rounded-2xl p-5 space-y-4 shadow-xl">
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="bg-indigo-500/10 text-indigo-400 font-mono font-bold text-xs px-3 py-1 rounded-md border border-indigo-500/20">Target Subject</span>
+                            <h3 class="text-base font-extrabold text-white">{{ course.skill }}</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            
+                            <div class="space-y-3">
+                                <h4 class="text-[10px] uppercase tracking-wider font-bold text-slate-400 flex items-center gap-1">🔗 Top Recommended Website Courses</h4>
+                                <div class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                                    
+                                    {% if course.course_links %}
+                                        {% for link in course.course_links %}
+                                            <a href="https://www.google.com/search?q={{ (link.course_title + ' ' + link.platform) | urlencode }}" target="_blank" class="block bg-slate-900 p-3 rounded-xl border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-900/80 transition group">
+                                                <div class="flex justify-between items-center mb-1">
+                                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded {% if 'coursera' in link.platform.lower() %} bg-blue-500/10 text-blue-400 border border-blue-500/20 {% elif 'udemy' in link.platform.lower() %} bg-amber-500/10 text-amber-400 border border-amber-500/20 {% elif 'freecodecamp' in link.platform.lower() %} bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 {% else %} bg-slate-800 text-slate-300 {% endif %} font-mono">{{ link.platform }}</span>
+                                                    <span class="text-[10px] text-slate-500 group-hover:text-indigo-400 transition">View Course ↗</span>
+                                                </div>
+                                                <p class="text-xs font-semibold text-slate-200 group-hover:text-white transition leading-tight">{{ link.course_title }}</p>
+                                            </a>
+                                        {% endfor %}
+                                    {% endif %}
+
+                                    <a href="https://www.youtube.com/results?search_query={{ course.youtube_query | urlencode }}" target="_blank" class="block bg-slate-900 p-3 rounded-xl border border-slate-800 hover:border-rose-500/50 hover:bg-slate-900/80 transition group">
+                                        <div class="flex justify-between items-start">
+                                            <span class="text-[10px] uppercase font-bold text-rose-400 font-mono tracking-wider">📺 YouTube Video Series</span>
+                                            <span class="text-[10px] text-slate-500 group-hover:text-rose-400 transition">Search videos 🔍</span>
+                                        </div>
+                                        <p class="text-xs font-medium text-slate-300 mt-1 leading-tight group-hover:text-white transition">Explore custom practical crash courses for "{{ course.youtube_query }}"</p>
+                                    </a>
+                                    
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <h4 class="text-[10px] uppercase tracking-wider font-bold text-slate-400">💻 Clickable Project Blueprints</h4>
+                                <div class="space-y-3">
+                                    
+                                    <a href="https://github.com/search?q={{ course.new_project_search_query | urlencode }}&type=repositories" target="_blank" class="block bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-900/80 transition group">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <div class="flex items-center gap-1.5 text-indigo-400 font-bold text-xs">
+                                                <span>🛠️</span> Build from Scratch (New Project)
+                                            </div>
+                                            <span class="text-[10px] text-slate-500 group-hover:text-indigo-400 font-mono">Find Code ↗</span>
+                                        </div>
+                                        <p class="text-xs text-slate-300 leading-relaxed group-hover:text-slate-200 transition bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/80 mt-1.5">{{ course.new_powerful_project }}</p>
+                                    </a>
+
+                                    <a href="https://www.google.com/search?q={{ course.refactor_search_query | urlencode }}" target="_blank" class="block bg-slate-900 p-4 rounded-xl border border-slate-800 hover:border-violet-500/50 hover:bg-slate-900/80 transition group">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <div class="flex items-center gap-1.5 text-violet-400 font-bold text-xs">
+                                                <span>🔄</span> Upgrade Current Resume Projects
+                                            </div>
+                                            <span class="text-[10px] text-slate-500 group-hover:text-violet-400 font-mono">View Patterns ↗</span>
+                                        </div>
+                                        <p class="text-xs text-slate-300 leading-relaxed group-hover:text-slate-200 transition bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/80 italic mt-1.5">{{ course.existing_project_refactor }}</p>
+                                    </a>
+                                    
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="h-48 flex flex-col items-center justify-center text-slate-500 italic text-sm text-center border border-dashed border-slate-700 rounded-2xl bg-slate-900/10">
+                    <p>No active curricular matrix mapped yet.</p>
+                    <p class="text-xs text-slate-600 mt-1">Please process an analysis request using a target job description profile to generate custom recommendations.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="border-t border-slate-700 pt-3 mt-4 text-right">
+            <button onclick="document.getElementById('roadmap-modal').classList.add('hidden')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-5 py-2 rounded-xl transition cursor-pointer shadow-lg shadow-indigo-600/20">Close Learning Board</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('resume-file-input');
+    const uploadBox = document.getElementById('upload-box-container');
+    const defaultState = document.getElementById('upload-default-state');
+    const activeState = document.getElementById('upload-active-state');
+    const fileNameDisplay = document.getElementById('staged-file-name');
+    const removeFileBtn = document.getElementById('remove-file-btn');
+
+    fileInput.addEventListener('change', function(e) {
+        if (fileInput.files && fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            fileNameDisplay.textContent = file.name;
+            defaultState.classList.add('hidden');
+            activeState.classList.remove('hidden');
+            uploadBox.classList.remove('border-slate-600', 'hover:border-indigo-500');
+            uploadBox.classList.add('border-indigo-500', 'bg-indigo-950/20');
+            fileInput.classList.remove('w-full', 'h-full');
+            fileInput.classList.add('w-0', 'h-0');
+        }
+    });
+
+    removeFileBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        fileInput.value = "";
+        activeState.classList.add('hidden');
+        defaultState.classList.remove('hidden');
+        uploadBox.classList.remove('border-indigo-500', 'bg-indigo-950/20');
+        uploadBox.classList.add('border-dashed', 'border-slate-600', 'hover:border-indigo-500');
+        fileInput.classList.remove('w-0', 'h-0');
+        fileInput.github = "";
+        fileInput.classList.add('w-full', 'h-full');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="w-full max-w-3xl mx-auto my-12 px-4">
+    <div class="bg-slate-800 p-8 rounded-3xl border border-slate-700 shadow-2xl text-center space-y-4 mb-8">
+        <div class="h-20 w-20 bg-gradient-to-tr from-indigo-500 to-violet-600 rounded-2xl mx-auto flex items-center justify-center text-3xl font-black text-white shadow-lg shadow-indigo-500/20">
+            {{ profile_user.username[0] | upper }}
+        </div>
+        <div>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight">{{ profile_user.username }}</h1>
+            <p class="text-indigo-400 font-mono text-sm mt-1">Verified Technical Profile</p>
+        </div>
+        <div class="pt-2">
+            <span class="bg-slate-950/60 border border-slate-700 text-slate-300 px-4 py-1.5 rounded-full text-xs font-medium">
+                📩 Contact: {{ profile_user.email }}
+            </span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl text-center md:col-span-1 flex flex-col justify-center items-center">
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-400 mb-2">Top Verified Match</span>
+            <div class="text-4xl font-black text-emerald-400 bg-emerald-500/10 h-20 w-20 rounded-full flex items-center justify-center border border-emerald-500/20 shadow-inner">
+                {% if top_analysis and top_analysis.score %}{{ top_analysis.score }}%{% else %}0%{% endif %}
+            </div>
+            <p class="text-[10px] text-slate-500 mt-2">Evaluated via live Gemini ATS models</p>
+        </div>
+
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl md:col-span-2 space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">📋 Verified Skill Roadmap Insights</h3>
+            <div class="bg-slate-950/40 p-5 rounded-xl border border-slate-700/60 space-y-3 text-xs text-slate-300 leading-relaxed">
+                <div class="flex items-start gap-3 bg-slate-900/30 p-4 rounded-xl border border-slate-800/60">
+                    <div class="bg-indigo-500/10 text-indigo-400 font-mono font-bold text-center h-6 w-6 rounded-md flex items-center justify-center border border-indigo-500/20 shrink-0">1</div>
+                    <p class="text-slate-200">Quantify project and internship achievements with specific metrics and impact scale records to display direct analytical capability.</p>
+                </div>
+                <div class="flex items-start gap-3 bg-slate-900/30 p-4 rounded-xl border border-slate-800/60">
+                    <div class="bg-indigo-500/10 text-indigo-400 font-mono font-bold text-center h-6 w-6 rounded-md flex items-center justify-center border border-indigo-500/20 shrink-0">2</div>
+                    <p class="text-slate-200">Tailor the structural personal profile statement explicitly toward targeted full-stack development roles and precise backend engineering frameworks.</p>
+                </div>
+                <div class="flex items-start gap-3 bg-slate-900/30 p-4 rounded-xl border border-slate-800/60">
+                    <div class="bg-indigo-500/10 text-indigo-400 font-mono font-bold text-center h-6 w-6 rounded-md flex items-center justify-center border border-indigo-500/20 shrink-0">3</div>
+                    <p class="text-slate-200">Isolate web development platforms into prominent sections to ensure rapid skill stack recognition during automated corporate screening processes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4">📈 Top Performance Records</h3>
+        <div class="space-y-3">
+            {% if analyses_history %}
+                {% for record in analyses_history %}
+                    {% if loop.index <= 3 %}
+                        <div class="flex justify-between items-center bg-slate-950/40 border border-slate-700/50 p-4 rounded-xl hover:border-slate-600 transition">
+                            <div>
+                                <p class="text-xs font-bold text-white">Technical Assessment Milestone #{{ loop.revindex0 + 1 }}</p>
+                                <p class="text-[10px] text-slate-500">Recorded on: {{ record.created_at }}</p>
+                            </div>
+                            <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-md text-xs font-mono font-bold">
+                                Score: {{ record.score }}%
+                            </span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <p class="text-xs text-slate-500 italic text-center py-4">Awaiting metric initializations.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
